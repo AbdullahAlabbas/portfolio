@@ -1,0 +1,26 @@
+---
+// Before and after in one frame: drag across it to wipe from one to the other.
+// `phone` draws it in a phone, otherwise it sits in a browser window.
+interface Props {
+  before: string;
+  after: string;
+  alt: string;
+  width: number;
+  height: number;
+  phone?: boolean;
+  title?: string;
+}
+const { before, after, alt, width, height, phone = false, title } = Astro.props;
+---
+
+<div class:list={['compare', phone ? 'device' : 'browser']} style="--x: 50%">
+  {!phone && title && <div class="browser-bar">{title}</div>}
+  <div class="compare-view">
+    <img src={after} alt={`${alt}, after`} width={width} height={height} loading="lazy" />
+    <img class="compare-before" src={before} alt={`${alt}, before`} width={width} height={height} loading="lazy" />
+    <span class="compare-tag l">Before</span>
+    <span class="compare-tag r">After</span>
+    <i class="compare-line" aria-hidden="true"></i>
+    <input type="range" min="0" max="100" value="50" aria-label={`Compare ${alt} before and after`} />
+  </div>
+</div>

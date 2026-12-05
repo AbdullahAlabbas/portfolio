@@ -1,0 +1,137 @@
+---
+import Case from '../../layouts/Case.astro';
+import Numbers from '../../components/case/Numbers.astro';
+import { work } from '../../data/work';
+
+const project = work.find((p) => p.slug === 'pulse')!;
+const img = (name: string) => `/images/pulse/${name}`;
+---
+
+<Case
+  project={project}
+  lede="A macOS menu bar app that shows my weekly and 5-hour Claude limits, plus CPU, GPU and memory, in one menu bar item. Clicking it opens a panel with the details and the switches I use every day."
+  facts={[
+    { label: 'Role', value: 'Design and development' },
+    { label: 'When', value: 'November 2026' },
+    { label: 'Runs on', value: 'macOS 14.2 or later' },
+    { label: 'Source', value: 'Open, on GitHub' },
+  ]}
+>
+  <Numbers
+    stats={[
+      { value: '2.6 MB', label: 'app size, down from 85 MB for one of the apps it replaced' },
+      { value: '1', label: 'menu bar item for five readings' },
+      { value: '0', label: 'numbers in the menu bar' },
+      { value: '8', label: 'rounds of menu bar mockups' },
+    ]}
+    stack={['Swift', 'SwiftUI', 'AppKit', 'Core Audio', 'IOKit', 'Core Graphics event taps', 'Swift Package Manager']}
+  />
+
+  <section class="part">
+    <div class="part-head">
+      <h2>Two apps, five things</h2>
+      <div class="body">
+        <p>I was running two menu bar apps. One was a Mac utility with dozens of features; the other existed only to show my Claude usage. Between them I used maybe five things, and the rest was clutter I scrolled past every day.</p>
+        <p>So I wrote down what I actually reached for: my Claude limits, how hard the Mac was working, battery health, a way to keep the screen awake, and volume per app. Pulse is that list and nothing else.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="part-head">
+      <h2>Five readings, no numbers</h2>
+      <div class="body">
+        <p>The menu bar is the part I look at all day, so it had to read at a glance and stay narrow enough to survive the notch. It shows five readings without a single number.</p>
+        <ul class="points">
+          <li>A rounded square, shaped like the app icon, drains clockwise from the top as the weekly Claude limit is used.</li>
+          <li>The cactus inside it empties through each 5-hour session and refills when the session resets, a percent at a time.</li>
+          <li>Three tubes for CPU, GPU and memory, each in a fixed colour, so the fill height alone carries the level.</li>
+          <li>Hovering gives every exact value as a tooltip, which VoiceOver reads too. Each part can be hidden in Settings.</li>
+        </ul>
+      </div>
+    </div>
+    <img class="shot" src={img('menubar.jpg')} alt="The Pulse item in the menu bar, next to Wi-Fi, the battery and the clock" width="2400" height="760" loading="lazy" />
+    <figure>
+      <img class="shot" src={img('case-week.jpg')} alt="The item through a week of Claude use" width="2560" height="800" loading="lazy" />
+      <figcaption class="hint">The same item through a week of Claude use.</figcaption>
+    </figure>
+  </section>
+
+  <section class="part">
+    <div class="part-head">
+      <h2>Eight rounds</h2>
+      <div class="body">
+        <p>The item went through eight rounds of mockups, each shown at real menu bar size next to Wi-Fi, the battery and the clock, so I judged them the way they’d actually be seen.</p>
+        <ul class="points">
+          <li>Round 1 was four labelled percentages. Exact, but the widest option, and the 7 pt labels were hard to read.</li>
+          <li>The mascot became the weekly gauge in round 3, and tubes replaced the Mac numbers.</li>
+          <li>The session moved into a ring around the cactus in round 5, which removed the last number.</li>
+          <li>In the final round the roles swapped: the app-icon square holds the week, the cactus holds the session.</li>
+          <li>I also tried rebuilding the whole app as a native macOS menu. It looked correct and felt flat, so I went back to the panel and kept what worked from the experiment.</li>
+        </ul>
+      </div>
+    </div>
+    <img class="shot" src={img('case-evolution.jpg')} alt="The menu bar item through eight rounds of mockups" width="2560" height="720" loading="lazy" />
+  </section>
+
+  <section class="part">
+    <div class="part-head">
+      <h2>The panel</h2>
+      <div class="body"><p>Clicking the item opens a panel with two tabs, each about the same height so the panel doesn’t jump when you switch.</p></div>
+    </div>
+    <div class="two-lists">
+      <div>
+        <h3>Mac</h3>
+        <ul class="points">
+          <li>CPU, GPU and memory with a one-minute trend, network speed and free disk space, with a warning when the disk is nearly full.</li>
+          <li>Keep Awake, which can also keep the Mac running with the lid closed.</li>
+          <li>Movie Mode, which hides the Dock and menu bar everywhere and restores them exactly when turned off.</li>
+          <li>Mouse Scroll, which reverses a wheel mouse and leaves the trackpad alone.</li>
+          <li>A cleaning lock for the keyboard and trackpad, battery health and cycles, and a volume slider per app.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Claude</h3>
+        <ul class="points">
+          <li>Session and weekly limits with a tick where an even pace would be, and a warning when the current pace runs out before the reset.</li>
+          <li>Estimated cost today and over 30 days, a daily chart and a breakdown per model.</li>
+          <li>The cost is worked out from Claude Code’s own logs at API prices, and it matched the app it replaced to within a few dollars over 30 days.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="panels" data-themed="light">
+      <div class="switch" role="radiogroup" aria-label="Appearance" data-theme-switch>
+        <button type="button" role="radio" value="light" aria-checked="true">Light</button>
+        <button type="button" role="radio" value="dark" aria-checked="false">Dark</button>
+      </div>
+      <div class="panels-row">
+        <figure>
+          <img class="light-only" src={img('panel-mac-light.png')} alt="The Mac tab, light" width="759" height="1020" loading="lazy" />
+          <img class="dark-only" src={img('panel-mac-dark.png')} alt="The Mac tab, dark" width="759" height="1020" loading="lazy" />
+          <figcaption>The Mac tab</figcaption>
+        </figure>
+        <figure>
+          <img class="light-only" src={img('panel-claude-light.png')} alt="The Claude tab, light" width="852" height="1020" loading="lazy" />
+          <img class="dark-only" src={img('panel-claude-dark.png')} alt="The Claude tab, dark" width="852" height="1020" loading="lazy" />
+          <figcaption>The Claude tab</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="part-head">
+      <h2>Underneath</h2>
+      <div class="body">
+        <p>About 2,900 lines of Swift with no third-party dependencies.</p>
+        <ul class="points">
+          <li>Volume per app uses Core Audio process taps: each app’s audio is captured, scaled and played back, with the gain ramped across each buffer to avoid clicks. The audio callback allocates nothing, since it runs on the real-time thread.</li>
+          <li>Claude limits come from the same endpoint Claude Code’s /usage command reads, using the login Claude Code already saved. Pulse only reads that login and never refreshes it, so it can’t sign Claude Code out.</li>
+          <li>Cost comes from about a gigabyte of local logs. Results are cached per file, so later scans only read logs that changed, and cache writes, cache reads and fast mode are each priced separately.</li>
+          <li>Mouse Scroll and the cleaning lock use Core Graphics event taps. CPU, GPU, memory and battery come straight from Mach and IOKit.</li>
+          <li>A --demo mode draws the panels and menu bar with example values, so every published image is the real app without anyone’s real usage.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</Case>

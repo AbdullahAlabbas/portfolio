@@ -1,0 +1,20 @@
+---
+// A phone drawn around a screenshot, with an optional caption under it.
+interface Props {
+  src: string;
+  alt: string;
+  caption?: string;
+  note?: string;
+}
+const { src, alt, caption, note } = Astro.props;
+const phone = `<div class="device"><img src="${src}" alt="${alt.replace(/"/g, '&quot;')}" width="720" height="1564" loading="lazy" /></div>`;
+---
+
+{caption ? (
+  <figure class="phone">
+    <Fragment set:html={phone} />
+    <figcaption><strong>{caption}</strong>{note}</figcaption>
+  </figure>
+) : (
+  <Fragment set:html={phone} />
+)}

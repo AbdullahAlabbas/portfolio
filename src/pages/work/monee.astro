@@ -1,0 +1,189 @@
+---
+import Case from '../../layouts/Case.astro';
+import Numbers from '../../components/case/Numbers.astro';
+import Feature from '../../components/case/Feature.astro';
+import { work } from '../../data/work';
+
+const project = work.find((p) => p.slug === 'monee')!;
+const shot = (name: string) => `/images/monee/${name}.webp`;
+
+// App Store downloads by country; lit where the country's language is one I added
+const downloads = [
+  { country: 'Germany', value: 163, language: 'German', mine: true },
+  { country: 'Australia', value: 104, language: 'English' },
+  { country: 'United States', value: 104, language: 'English' },
+  { country: 'France', value: 84, language: 'French', mine: true },
+  { country: 'Italy', value: 62, language: 'Italian', mine: true },
+  { country: 'Saudi Arabia', value: 28, language: 'Arabic', mine: true },
+  { country: 'South Africa', value: 28, language: 'English' },
+  { country: 'United Kingdom', value: 22, language: 'English' },
+  { country: 'India', value: 20, language: 'English' },
+];
+const top = Math.max(...downloads.map((d) => d.value));
+
+const languages = [
+  ['de', 'Deutsch'],
+  ['fr', 'Français'],
+  ['ar', 'العربية'],
+  ['ko', '한국어'],
+  ['es', 'Español'],
+];
+const rest = [
+  ['settings', 'Settings'],
+  ['settings-dark', 'Settings, dark'],
+  ['profile', 'Profile and avatar'],
+  ['welcome', 'Welcome'],
+];
+---
+
+<Case
+  project={project}
+  lede="A calendar-based budget app that answers one question: how much can I spend today? It’s also my playground. Almost every feature is there because I wanted to learn how it works."
+  facts={[
+    { label: 'Role', value: 'Solo: design, code, release' },
+    { label: 'Runs on', value: 'iOS' },
+    { label: 'Languages', value: '13' },
+    { label: 'Top market', value: 'Germany' },
+  ]}
+>
+  <Numbers
+    stats={[
+      { value: '13', label: 'languages' },
+      { value: '8', label: 'app icons to choose from' },
+      { value: '6', label: 'animated avatars' },
+      { value: '0', label: 'spent on ads' },
+    ]}
+    stack={['Flutter', 'Dart', 'Lottie', 'easy_localization', 'WidgetKit', 'SwiftUI', 'home_widget', 'flutter_dynamic_icon', 'Local notifications', 'shared_preferences']}
+  />
+
+  <section class="part">
+    <div class="part-head">
+      <h2>Built to learn</h2>
+      <div class="body"><p>Each feature here has a reason, and it’s usually the same one: I wanted to know how it works. So each comes with its honest why.</p></div>
+    </div>
+    <div class="features">
+      <Feature
+        title="The spending calendar"
+        why="Inspired by Darahem. They removed their calendar view, I liked it, so I rebuilt the idea for myself."
+        summary="Each day gets a limit: what’s left of the budget divided by the days left in the cycle. Overspend today and tomorrow’s limit drops; save and it rises. An emoji shows how today is going."
+        points={[
+          'The daily limit is worked out again every day from the remaining budget and the remaining days.',
+          '“Tomorrow’s limit” with an arrow up or down, so the effect of today shows right away.',
+          'A 90-day heatmap from green to red, and a budget cycle that can start on any day, for people paid mid-month.',
+          'An optional morning notification with the day’s budget.',
+        ]}
+        shots={[{ src: shot('home'), alt: 'Home with the spending calendar and heatmap' }, { src: shot('add'), alt: 'Adding a purchase' }]}
+      />
+      <Feature
+        flip
+        title="Animated avatars with Lottie"
+        why="I think Lottie animations are cool, and I wanted them in the app any way I could fit them."
+        summary="Your profile picture is a looping Lottie character. The same library runs the onboarding and the loading screen. These are the actual files from the app, playing live."
+        points={['Six avatar animations loaded from JSON with the Flutter lottie package.', 'Used for the profile picture, the onboarding and the money-bag loading animation.']}
+      >
+        <div class="avatars">
+          {[1, 2, 3, 4, 5, 6].map((n) => <div class="lottie" data-src={`/lottie/monee/Avatar${n}.json`} role="img" aria-label={`Animated avatar ${n}`}></div>)}
+        </div>
+      </Feature>
+      <Feature
+        title="13 languages"
+        why="I wanted to learn the easy_localization package, so I translated the app into 13 languages."
+        summary="Every string lives in a JSON file per language, switchable at runtime from settings. Arabic flips the layout to right to left and swaps the font to Tajawal."
+        points={['English, Arabic, German, French, Spanish, Italian, Portuguese, Dutch, Turkish, Polish, Korean, Chinese and Russian.', 'Switching at runtime, with right to left and a font per script.']}
+        shots={[{ src: shot('home-de'), alt: 'Home in German' }]}
+      />
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="looks five">
+      {languages.map(([code, label]) => (
+        <figure>
+          <div class="device"><img src={shot(`home-${code}`)} alt={`Home in ${label}`} width="720" height="1564" loading="lazy" /></div>
+          <figcaption>{label}</figcaption>
+        </figure>
+      ))}
+    </div>
+    <div class="feature">
+      <div class="feature-words">
+        <h3>Germany out-downloaded the US</h3>
+        <p>I never ran a single ad. Still, my top country was Germany with 163 downloads, ahead of the United States at 104. France and Italy follow close behind. The languages I added only to learn a package turned out to be where the users came from.</p>
+      </div>
+      <figure>
+        <ul class="bars" aria-label="Downloads by country">
+          {downloads.map((d) => (
+            <li class:list={{ lit: d.mine }}>
+              <span>{d.country}<small>{d.language}</small></span>
+              <i style={`width: ${(d.value / top) * 100}%`} />
+              <span>{d.value}</span>
+            </li>
+          ))}
+        </ul>
+        <figcaption class="where" style="margin-top: 16px">App Store downloads by country. The solid bars are countries whose language I added.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="features">
+      <Feature
+        flip
+        title="Pick your app icon"
+        why="I wanted to know how apps change their own icon."
+        summary="Eight icons to choose from in settings. On iOS that means registering alternate icons in the app’s Info.plist and switching between them with flutter_dynamic_icon."
+        points={['Eight alternate icons registered with iOS.', 'A picker in settings with a live preview of each one.']}
+      >
+        <div class="icons">
+          {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <img src={`/images/monee/icons/logo${n}.webp`} alt={`App icon option ${n}`} width="192" height="192" loading="lazy" />)}
+        </div>
+      </Feature>
+      <Feature
+        title="A home-screen widget"
+        why="I wanted to learn how widgets work."
+        summary="A native WidgetKit extension written in SwiftUI shows this cycle’s spending against the budget, in small, medium and large sizes."
+        points={[
+          'The Flutter app writes a summary to a shared App Group, and the widget reads it (home_widget).',
+          'The bar turns green, orange or red as spending passes 70% and 90% of the budget.',
+          'Tapping it opens monee://add, straight to the add-purchase sheet.',
+        ]}
+        shots={[{ src: shot('widget-small'), alt: 'The small widget on the home screen' }, { src: shot('widget-large'), alt: 'The large and medium widgets on the home screen' }]}
+      />
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="part-head">
+      <h2>And the rest</h2>
+      <div class="body"><p>Settings, dark mode, a profile and a first launch.</p></div>
+    </div>
+    <div class="looks">
+      {rest.map(([name, label]) => (
+        <figure>
+          <div class="device"><img src={shot(name)} alt={label} width="720" height="1564" loading="lazy" /></div>
+          <figcaption>{label}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+</Case>
+
+<script>
+  // play each avatar while it's on screen, loading the player only once one is near
+  const boxes = document.querySelectorAll<HTMLElement>('.lottie');
+  const players = new Map<HTMLElement, { play(): void; pause(): void }>();
+  const seen = new IntersectionObserver(
+    async (entries) => {
+      const { default: lottie } = await import('lottie-web/build/player/lottie_light');
+      for (const e of entries) {
+        const box = e.target as HTMLElement;
+        let p = players.get(box);
+        if (e.isIntersecting && !p) {
+          p = lottie.loadAnimation({ container: box, renderer: 'svg', loop: true, autoplay: true, path: box.dataset.src });
+          players.set(box, p);
+        } else if (p) e.isIntersecting ? p.play() : p.pause();
+      }
+    },
+    { rootMargin: '200px' },
+  );
+  for (const b of boxes) seen.observe(b);
+</script>

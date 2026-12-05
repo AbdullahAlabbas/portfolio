@@ -1,0 +1,22 @@
+---
+// A release pipeline: one column per trigger, its jobs underneath.
+type Stage = { name: string; trigger: string; jobs: readonly { name: string; detail: string }[] };
+interface Props {
+  stages: readonly Stage[];
+  plain?: boolean; // job names are words, not commands
+}
+const { stages, plain = false } = Astro.props;
+---
+
+<ol class="pipeline">
+  {stages.map((s) => (
+    <li>
+      <p class="pipeline-head"><strong>{s.name}</strong><span>{s.trigger}</span></p>
+      <ul>
+        {s.jobs.map((j) => (
+          <li>{plain ? <strong>{j.name}</strong> : <code>{j.name}</code>}<span>{j.detail}</span></li>
+        ))}
+      </ul>
+    </li>
+  ))}
+</ol>

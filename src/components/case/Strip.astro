@@ -1,0 +1,15 @@
+---
+// A picture wider than the page, scrolled sideways.
+interface Props {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+const { src, alt, width, height } = Astro.props;
+---
+
+<figure class="strip">
+  <div><img src={src} alt={alt} width={width} height={height} loading="lazy" /></div>
+  <figcaption>Scroll sideways for the whole set.</figcaption>
+</figure>

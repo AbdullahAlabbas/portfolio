@@ -1,0 +1,193 @@
+---
+import Case from '../../layouts/Case.astro';
+import Numbers from '../../components/case/Numbers.astro';
+import Feature from '../../components/case/Feature.astro';
+import Strip from '../../components/case/Strip.astro';
+import { work } from '../../data/work';
+
+const project = work.find((p) => p.slug === 'sbooq')!;
+const shot = (name: string) => `/images/sbooq/screens/${name}.webp`;
+const store = (name: string) => `/images/sbooq/store/${name}`;
+
+const features = [
+  {
+    title: 'Race days, the calendar and results',
+    summary: 'Home opens on the next racing day. The calendar shows every meeting by day or by month, and a Results tab lists each race’s official top three.',
+    points: [
+      'The next racing day with its racecourse, race count and total prize, summed from the races.',
+      'A month grid with filters, and a list of upcoming race days.',
+      'Results with the official top three of every race, linking to the full race card and its replay.',
+      'Every list loads with skeletons, has an empty state, recovers when the phone is offline, and refreshes on pull.',
+    ],
+    shots: [{ src: shot('home'), alt: 'Home with the next racing day' }, { src: shot('calendar'), alt: 'The race calendar by month' }],
+  },
+  {
+    title: 'The race card',
+    summary: 'Everything about a race on one screen: the programme, conditions and prize money, the field and the draw, and the result once it’s official.',
+    points: [
+      'The field and the draw follow the website’s own rules, ported with tests: reserves, balloted-out runners and scratchings.',
+      'Each runner shows the gate in its saddlecloth colour, the weight, the jockey, the trainer, the owner and the owner’s real silks.',
+      'Finished races show the full result with margins, winning time and prize money for each place.',
+      'The replay plays inline, and keeps going in a mini-player while you browse.',
+    ],
+    shots: [{ src: shot('race'), alt: 'The race card for the Um Alqura Cup Prep' }, { src: shot('results'), alt: 'Results with the official top three' }],
+  },
+  {
+    title: 'Watch: live and replays',
+    summary: 'On a race day Watch opens on the live stream; otherwise it shows the latest replay, with up to 25 more in Racing moments.',
+    points: [
+      'Streams and replays are Sbooq’s own YouTube videos, embedded in privacy-enhanced mode and loaded only when the fan presses play.',
+      'Racing moments: a full-bleed feed of recent race replays.',
+      'Each video links back to its race card.',
+    ],
+    shots: [{ src: shot('watch'), alt: 'Watch in dark mode with the latest replay' }, { src: shot('moments'), alt: 'The Racing moments feed' }],
+  },
+  {
+    title: 'A page for everyone in the sport',
+    summary: 'Horses, sires, jockeys, trainers and owners each get a page with their record and statistics, built from the same endpoints the website uses.',
+    points: [
+      'Horses: a rating chart, records, breakdowns by season, surface and distance, results, upcoming races, workouts, a five-generation pedigree and sales.',
+      'Sires: lifetime and progeny statistics and their offspring.',
+      'Jockeys, trainers and owners: season and career records, statistics, results, riding history or current horses, and upcoming rides.',
+    ],
+    shots: [{ src: shot('horse'), alt: 'A horse’s profile with its rating chart' }, { src: shot('jockey'), alt: 'A jockey’s profile with the career record' }],
+  },
+  {
+    title: 'Search and the Virtual Stable',
+    summary: 'Search across horses, people and races, and follow anyone to keep them in your Virtual Stable. No account needed.',
+    points: [
+      'One search for horses, sires, jockeys, trainers, owners and races.',
+      'Follow any horse or person with the heart; favourites stay on the phone.',
+    ],
+    shots: [{ src: shot('discover'), alt: 'Search and Explore racing' }, { src: shot('favourites'), alt: 'The Virtual Stable' }],
+  },
+];
+
+const looks = [
+  { src: shot('home'), label: 'English · light' },
+  { src: shot('home-ar'), label: 'العربية · فاتح' },
+  { src: shot('home-dark'), label: 'English · dark' },
+  { src: shot('home-ar-dark'), label: 'العربية · داكن' },
+];
+---
+
+<Case
+  project={project}
+  lede="The fan app for Saudi horse racing: race days, full race cards, official results, live streams and replays, and a page for every horse, jockey, trainer and owner. Arabic first, English too, light and dark."
+  facts={[
+    { label: 'Role', value: 'Frontend developer (contract)' },
+    { label: 'Design', value: 'Sbooq’s designer, in Figma' },
+    { label: 'Runs on', value: 'iOS and Android' },
+    { label: 'Languages', value: 'Arabic first, and English' },
+  ]}
+>
+  <Numbers
+    stats={[
+      { value: '69', label: 'Figma screens built 1:1' },
+      { value: '4', label: 'looks: Arabic and English, light and dark' },
+      { value: '27', label: 'design-system components' },
+      { value: '103', label: 'tests passing' },
+    ]}
+    stack={['React Native', 'Expo SDK 57', 'Expo Router', 'TypeScript (strict)', 'Reanimated 4', 'React Native SVG', 'Jest', 'ESLint', 'EAS Build and Submit']}
+  />
+
+  <section class="part">
+    <div class="part-head">
+      <h2>The brief</h2>
+      <div class="body">
+        <p>Sbooq runs sbooq.sa, where fans follow horse racing in Saudi Arabia. They wanted the same thing as a native app: what’s racing next, the full card for every race, official results, the replays, and a page for every horse and person in the sport.</p>
+        <p>Sbooq’s designer delivered the app in Figma: final pages in light and dark, in English and Arabic. My job was the frontend: build every screen 1:1 from those frames on Sbooq’s public racing API, read the data and the wording the same way the website does, and get the app ready for the App Store and Google Play.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="part-head">
+      <h2>From Figma, value for value</h2>
+      <div class="body">
+        <p>The brief was exact: the app should match the Figma frames value for value, with nothing added that the design doesn’t show.</p>
+        <ul class="points">
+          <li>Colour tokens copied from Figma’s variables under the same names (bg/surface becomes bgSurface), as primitives plus one scheme per mode, so any value can be looked up in Figma by name.</li>
+          <li>Figma’s 17 text styles as the type scale: Montserrat for English and IBM Plex Sans Arabic for Arabic, swapped per language.</li>
+          <li>Every screen checked against its frame on a simulator the same width as the frames, with the screenshot laid over a 100% Figma export.</li>
+          <li>27 shared components (header, tab dock, bottom sheet, toast, segmented controls and more), so every screen is built from the same parts.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="part-head">
+      <h2>What’s in it</h2>
+      <div class="body"><p>Five parts of the app, each on Sbooq’s live racing data.</p></div>
+    </div>
+    <div class="features">
+      {features.map((f, i) => <Feature {...f} flip={i % 2 === 1} />)}
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="part-head">
+      <h2>Two languages, two modes</h2>
+      <div class="body">
+        <p>Arabic is the default and a real mirror of the English screens, not a copy: back arrows point right, rows flip, and the whole layout turns with the language. Light and dark are both designed, not inverted.</p>
+        <ul class="points">
+          <li>Direction is set per component, so a language switch takes effect at once, with no restart. The choice of language and appearance is remembered.</li>
+          <li>The wording comes from the website’s own message files, and a test fails if a key the app uses is missing in either language.</li>
+          <li>A name can be missing in one language in the data, so every name falls back to the other one.</li>
+          <li>Arabic gets taller line heights so IBM Plex Sans Arabic’s dots never clip.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="looks">
+      {looks.map((l) => (
+        <figure>
+          <div class="device"><img src={l.src} alt={`Home, ${l.label}`} width="720" height="1564" loading="lazy" /></div>
+          <figcaption>{l.label}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="part-head">
+      <h2>How it’s built</h2>
+      <div class="body">
+        <p>Routes are thin, each feature owns its screens, shared code lives in one core, and data comes through repositories. ESLint enforces the boundaries.</p>
+        <ul class="points">
+          <li>Repositories hide where the data comes from: Sbooq’s live API in every store build, or Figma’s demo content behind a build flag for design review. The demo modules are only loaded behind that flag, so they never ship.</li>
+          <li>Features still waiting on a backend (accounts, alerts, comments, pick a winner) are built to Figma and switched off, one line each, with nothing left in the UI.</li>
+          <li>One loader hook gives every screen the same loading, failed, data and reload states; a 404 means “none”, not an error.</li>
+          <li>Text follows the phone’s text size (Dynamic Type and Android font scale) up to a cap, and layouts adapt instead of clipping. Motion runs on the UI thread and respects Reduce Motion.</li>
+          <li>103 Jest tests on the models, the racing rules ported from the website, and the translations in both languages.</li>
+          <li>Ready for review: HTTPS only, a privacy manifest with no tracking and no data collected, two Android permissions, and an EAS environment per build profile.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="part-head">
+      <h2>The store art</h2>
+      <div class="body">
+        <p>I also made the store graphics: eight screenshots per language for each store, the App Store’s product page header and search art, a looping header video, and the Play feature graphic. Every screen, name and number in them comes from the live API, and the floating cards are real components cut from the app.</p>
+        <ul class="points">
+          <li>The iPhone set is captured on an iPhone 17 Pro Max simulator and the Play set on an Android emulator, both with clean status bars.</li>
+          <li>The Arabic set is laid out right to left with the app in Arabic.</li>
+          <li>The header and search art keep their text inside the safe areas from Apple’s templates.</li>
+        </ul>
+      </div>
+    </div>
+    <Strip src={store('app-store-strip.webp')} alt="App Store screenshots for SBOOQ" width={3424} height={900} />
+    <div class="art-pair">
+      <figure>
+        <video class="shot" src={store('header-loop.mp4')} poster={store('header-21x9.webp')} autoplay muted loop playsinline width="2400" height="1029"></video>
+        <figcaption>The product page header, looping</figcaption>
+      </figure>
+      <figure>
+        <img class="shot" src={store('search-3x2.webp')} alt="App Store search art for SBOOQ" width="1800" height="1200" loading="lazy" />
+        <figcaption>Search art</figcaption>
+      </figure>
+    </div>
+  </section>
+</Case>

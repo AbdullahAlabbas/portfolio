@@ -1,0 +1,20 @@
+---
+// A web screenshot in a plain window, with the page title in its bar.
+// `tall` pages scroll inside the window instead of stretching the page.
+interface Props {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  title?: string;
+  tall?: boolean;
+}
+const { src, alt, width, height, title, tall = false } = Astro.props;
+---
+
+<figure class="browser">
+  {title && <div class="browser-bar">{title}</div>}
+  <div class:list={['browser-view', { tall }]}>
+    <img src={src} alt={alt} width={width} height={height} loading="lazy" />
+  </div>
+</figure>

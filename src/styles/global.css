@@ -1,0 +1,324 @@
+@import '@fontsource-variable/readex-pro';
+
+:root {
+  --bg: #0b0b0b;
+  --paper: #e9e6df;
+  --muted: #8d8a84;
+  --gold: #caa45e;
+  --wall: #d9d7d2;
+  --ink-dark: #161614;
+  --strap: #8f6d33;
+  --edge: clamp(16px, 3vw, 40px);
+  font-family: 'Readex Pro Variable', system-ui, sans-serif;
+  color: var(--paper);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+* { box-sizing: border-box; margin: 0; }
+@view-transition { navigation: auto; }
+[hidden] { display: none !important; }
+body { background: var(--bg); }
+a { color: inherit; text-decoration: none; }
+a:hover { color: var(--gold); }
+
+/* ---------- the curtain over the first page of a visit (intro.ts) ---------- */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  background: var(--wall);
+  color: var(--ink-dark);
+  font-size: 15px;
+  font-weight: 500;
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.8s cubic-bezier(0.7, 0, 0.2, 1);
+  /* if the page's script never runs, it still gets out of the way */
+  animation: intro-gone 0s 4s forwards;
+}
+.intro.lifting { clip-path: inset(0 0 100% 0); }
+.intro-bar { width: 120px; height: 2px; border-radius: 2px; background: rgb(22 22 20 / 0.12); overflow: hidden; }
+.intro-bar i { display: block; height: 100%; background: var(--ink-dark); transform: scaleX(0); transform-origin: left; }
+@keyframes intro-gone { to { visibility: hidden; } }
+
+/* The home page is a stack of one-screen chapters, and a scroll always lands
+   on the next one. On phones a chapter grows to fit what's in it instead. */
+html:has(body.home) { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+.ch {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+@media (max-width: 700px) {
+  html:has(body.home) { scroll-snap-type: y proximity; }
+  .ch:not(.hero) { height: auto; min-height: 100svh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(body.home) { scroll-behavior: auto; }
+}
+
+.hero {
+  /* one light above the badge, falling off into the dark */
+  background:
+    radial-gradient(60% 75% at 50% 0%, rgba(255, 244, 226, 0.13), transparent 70%),
+    radial-gradient(120% 90% at 50% 120%, #000 30%, transparent 70%),
+    #141413;
+}
+
+/* the job title, split around the badge so the card hangs between the words */
+.title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18vh var(--edge) 0;
+  font-weight: 700;
+  font-size: clamp(52px, 10.8vw, 210px);
+  letter-spacing: -0.055em;
+  line-height: 0.8;
+  color: var(--paper);
+  user-select: none;
+}
+/* once the badge's scene has the letters, it draws them instead */
+.title.physical span { color: transparent; }
+
+/* the badge hangs over the title, in front of it but behind the corner links */
+#badge {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+#badge.ready { opacity: 1; }
+
+.corner {
+  position: absolute;
+  z-index: 2;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.corner strong { color: var(--paper); font-weight: 500; }
+.bl a { color: var(--gold); }
+.bl a:hover { color: var(--paper); }
+.tl { top: var(--edge); left: var(--edge); }
+.tr { top: var(--edge); right: var(--edge); text-align: right; }
+.bl { bottom: var(--edge); left: var(--edge); max-width: 300px; }
+.br { bottom: var(--edge); right: var(--edge); display: flex; gap: 20px; }
+
+@media (max-width: 760px) {
+  .title {
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 0.06em;
+    padding: 0 var(--edge) 104px;
+    font-size: 19vw;
+  }
+  .title span:last-child { align-self: flex-end; }
+  .bl { display: none; }
+}
+
+/* ---------- work: the apps as fabric posters on a strip, on a light wall ---------- */
+.shelf { background: var(--wall); color: var(--ink-dark); }
+.cloth { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; touch-action: pan-y; }
+
+/* the apps' names, stacked huge behind the strip; the one in the middle is sharp */
+.names {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+  user-select: none;
+}
+.names li {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 0.5 * var(--line));
+  --line: clamp(110px, 24vh, 260px);
+  height: var(--line);
+  line-height: var(--line);
+  text-align: center;
+  white-space: nowrap;
+  font-size: calc(var(--line) * 0.82);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  color: var(--ink-dark);
+  will-change: transform, filter;
+}
+
+.shelf-label, .caption { position: absolute; z-index: 2; font-size: 13px; letter-spacing: 0.02em; }
+.shelf-label { top: var(--edge); left: var(--edge); font-weight: 600; }
+.shelf-label span { margin-left: 18px; font-weight: 400; color: #6f6c66; }
+/* bottom left stays clear: the strip runs from top left to bottom right */
+.caption { left: var(--edge); bottom: var(--edge); max-width: min(420px, 60vw); display: grid; gap: 6px; pointer-events: none; }
+.caption h3 { font-size: 15px; font-weight: 600; }
+.caption p { color: #57544e; font-size: 14px; line-height: 1.45; }
+.caption a { color: var(--ink-dark); font-weight: 600; font-size: 14px; pointer-events: auto; text-decoration: underline; text-underline-offset: 3px; }
+.caption a:hover { color: #6f6c66; }
+
+/* an open poster's details, beside it */
+.caption, .shelf-label span { transition: opacity 0.3s; }
+.shelf.opened .caption { opacity: 0; }
+.overview {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  right: 7vw;
+  width: min(430px, 36vw);
+  translate: 0 -46%;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s, translate 0.5s cubic-bezier(.2, .8, .2, 1), visibility 0s 0.35s;
+}
+.shelf.opened .overview { opacity: 1; visibility: visible; translate: 0 -50%; transition-delay: 0.15s, 0.15s, 0s; }
+.ov-meta { font-size: 13px; color: #6f6c66; }
+.ov h3 { margin-top: 10px; font-size: clamp(40px, 4.4vw, 64px); font-weight: 600; line-height: 0.95; letter-spacing: -0.045em; }
+.ov-role { margin-top: 14px; font-size: 17px; font-weight: 500; line-height: 1.35; }
+.ov-hook { margin-top: 10px; font-size: 15px; line-height: 1.5; color: #57544e; }
+.ov-shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: start; margin-top: 24px; }
+.ov-shot img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid #0000001a; background: #fff; }
+/* a phone drawn around each screen, the middle one set a little lower, as on the case studies */
+.ov-shots.phones { gap: 14px; }
+.ov-shots.phones .ov-shot {
+  aspect-ratio: 660 / 1434;
+  padding: 3.2%;
+  border-radius: 14% / 6.6%;
+  background: #121212;
+  box-shadow: 0 1px 0 1px rgba(255, 255, 255, 0.06) inset, 0 18px 34px -18px rgba(0, 0, 0, 0.5);
+}
+.ov-shots.phones .ov-shot:nth-child(2) { margin-top: 12%; }
+.ov-shots.phones img { height: 100%; object-fit: cover; border: 0; border-radius: 11.5% / 5.3%; }
+.ov-links { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-top: 24px; font-size: 15px; font-weight: 500; }
+.ov-read { padding: 10px 16px 11px; border-radius: 999px; background: var(--ink-dark); color: var(--wall); }
+.ov-read:hover { color: var(--wall); background: #3a3833; }
+.ov-links a:not(.ov-read) { color: var(--ink-dark); text-decoration: underline; text-underline-offset: 3px; }
+.ov-close {
+  position: absolute;
+  top: -56px;
+  right: 0;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #00000012;
+  color: var(--ink-dark);
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ov-close:hover { background: #00000022; }
+
+/* every app as a plain link, for screen readers, and for everyone if the posters can't be drawn */
+.shelf-list { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.shelf:not(.cloth-ready) .names, .shelf:not(.cloth-ready) .caption { display: none; }
+.shelf:not(.cloth-ready) .shelf-list { position: static; width: auto; height: auto; clip-path: none; list-style: none; padding: 16vh var(--edge) 0; display: grid; gap: 14px; }
+.shelf:not(.cloth-ready) .shelf-list a { color: #57544e; }
+.shelf:not(.cloth-ready) .shelf-list strong { color: var(--ink-dark); font-weight: 600; }
+
+@media (max-width: 700px) {
+  .shelf { height: 100svh; }
+  .overview { top: auto; bottom: var(--edge); left: var(--edge); right: var(--edge); width: auto; translate: 0 8%; }
+  .shelf.opened .overview { translate: 0 0; }
+  .ov h3 { font-size: 34px; }
+  .ov-hook { display: none; }
+  .ov-shots { width: 62%; margin-top: 16px; gap: 10px; }
+  .ov-links { margin-top: 16px; }
+  .ov-close { top: auto; bottom: calc(100% + 12px); }
+  .shelf-label span { display: none; }
+  .caption { max-width: none; right: var(--edge); }
+}
+
+/* a quiet line of other things, under where I've worked */
+.also { display: flex; gap: 8px 32px; flex-wrap: wrap; align-items: baseline; padding-top: 18px; margin-top: 40px; border-top: 1px solid #1c1c1b; }
+.also h3 { font-size: 14px; font-weight: 500; color: var(--muted); }
+.also ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.also li { color: var(--muted); font-size: 14px; line-height: 1.45; }
+.also strong { color: var(--paper); font-weight: 500; }
+
+@media (max-width: 700px) {
+  .shelf { height: 100svh; }
+  .overview { top: auto; bottom: var(--edge); left: var(--edge); right: var(--edge); width: auto; translate: 0 8%; }
+  .shelf.opened .overview { translate: 0 0; }
+  .ov h3 { font-size: 34px; }
+  .ov-hook { display: none; }
+  .ov-shots { width: 62%; margin-top: 16px; gap: 10px; }
+  .ov-links { margin-top: 16px; }
+  .ov-close { top: auto; bottom: calc(100% + 12px); }
+  .caption { grid-template-columns: 1fr; }
+}
+
+/* ---------- where I've worked: a row per place, a dot per month ---------- */
+.jobs { display: flex; flex-direction: column; justify-content: center; padding: 6vh var(--edge); max-width: 1400px; margin: 0 auto; }
+.jobs h2 { font-size: clamp(40px, 5.4vw, 88px); line-height: 0.9; letter-spacing: -0.05em; font-weight: 700; }
+.jobs-sub { margin-top: 18px; color: var(--muted); font-size: 17px; }
+
+.months { margin-top: 56px; }
+.m-row {
+  display: grid;
+  grid-template-columns: minmax(240px, 22rem) 1fr 72px;
+  column-gap: 24px;
+  align-items: center;
+  padding-block: 16px;
+  border-top: 1px solid #1c1c1b;
+}
+.m-years { border: 0; padding-block: 0 10px; font-size: 13px; color: var(--muted); }
+.m-name { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.m-name img, .m-logo { flex: 0 0 auto; width: 26px; height: 24px; object-fit: contain; }
+.m-logo { background: var(--dot); mask: var(--logo) center / contain no-repeat; }
+.m-name > span { display: grid; min-width: 0; }
+.m-name strong { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+.m-name small { font-size: 13px; color: var(--muted); line-height: 1.35; }
+.m-dots { display: grid; grid-template-columns: repeat(var(--cols), 1fr); align-items: center; }
+.m-dots i { justify-self: center; width: min(8px, 72%); aspect-ratio: 1; border-radius: 50%; background: #1f1f1d; }
+.m-dots i.on { background: var(--dot); }
+.m-count { text-align: right; font-size: 18px; font-weight: 600; color: var(--dot); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.m-count small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+
+/* on phones the name and count sit above a full-width row of dots */
+@media (max-width: 760px) {
+  .months { margin-top: 36px; }
+  .m-row { grid-template-columns: 1fr auto; column-gap: 12px; row-gap: 12px; }
+  .m-name { grid-area: 1 / 1; }
+  .m-count { grid-area: 1 / 2; }
+  .m-dots { grid-column: 1 / -1; }
+  .m-years > span { display: none; }
+  .m-years .m-dots { grid-row: 1; font-size: 11px; }
+  .m-dots i { width: min(5px, 80%); }
+}
+
+
+/* ---------- footer: a short light strip to end on ---------- */
+.found {
+  --soft: #67645e;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 48px;
+  min-height: 28svh;
+  padding: 56px max(var(--edge), calc((100% - 1400px) / 2 + var(--edge))) var(--edge);
+  background: var(--wall);
+  color: var(--ink-dark);
+  scroll-snap-align: end;
+}
+.found a:hover { color: var(--strap); }
+.found .small { font-size: 15px; font-weight: 500; color: var(--soft); margin-bottom: 12px; }
+.return { font-size: clamp(30px, 4.6vw, 72px); line-height: 1; letter-spacing: -0.04em; font-weight: 700; overflow-wrap: anywhere; }
+.foot { display: flex; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding-top: 20px; border-top: 1px solid rgb(22 22 20 / 0.14); color: var(--soft); font-size: 14px; }
+.foot nav { display: flex; gap: 20px; flex-wrap: wrap; }

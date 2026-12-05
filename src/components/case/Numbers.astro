@@ -1,0 +1,20 @@
+---
+// A handful of numbers worth knowing, and what the work was built with.
+interface Props {
+  stats: readonly { value: string; label: string }[];
+  stack?: readonly string[];
+}
+const { stats, stack = [] } = Astro.props;
+---
+
+<section class="numbers">
+  <dl>
+    {stats.map((s) => (
+      <div>
+        <dt>{s.value}</dt>
+        <dd>{s.label}</dd>
+      </div>
+    ))}
+  </dl>
+  {stack.length > 0 && <p class="stack"><span>Built with</span> {stack.join(' · ')}</p>}
+</section>

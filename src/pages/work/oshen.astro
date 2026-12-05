@@ -1,0 +1,218 @@
+---
+import Case from '../../layouts/Case.astro';
+import Numbers from '../../components/case/Numbers.astro';
+import Feature from '../../components/case/Feature.astro';
+import Compare from '../../components/case/Compare.astro';
+import Browser from '../../components/case/Browser.astro';
+import Tabs from '../../components/case/Tabs.astro';
+import Strip from '../../components/case/Strip.astro';
+import Pipeline from '../../components/case/Pipeline.astro';
+import { work } from '../../data/work';
+
+const project = work.find((p) => p.slug === 'oshen')!;
+const img = (path: string) => `/images/oshen/${path}.webp`;
+
+// the customer app, screen by screen, as I found it and as I left it
+const screens = [
+  { name: 'Home', before: 'before/home', after: 'after/home', note: 'Home now opens on the pickup location, a promotions carousel run from the admin panel, and the services. Service tiles come from remote config, so operations can hide, reorder or mark a service as coming soon without shipping a release.' },
+  { name: 'Services', before: 'before/services', after: 'after/services', note: 'Each active booking shows its car and a tracker that now runs from pickup, through the work and paying the invoice, to the car coming back.' },
+  { name: 'Vehicles', before: 'before/vehicles', after: 'after/vehicles', note: 'Cars show their brand logo, the make in English and Arabic, the year, the plate and the colour, so you can tell them apart at a glance.' },
+  { name: 'Account', before: 'before/account', after: 'after/account', note: 'Profile and support were two separate tabs. Now they’re one account section, with support, saved locations, store rating, language and a light or dark theme.' },
+  { name: 'Sign in', before: 'before/login', after: 'features/login', note: 'The same phone-first sign-in in the new look, with the language switch up front and the code filled in for you on the next step.' },
+];
+
+const features = [
+  {
+    title: 'Every customer screen, redone',
+    summary: 'I rebuilt the whole app in one visual language, from sign-in to booking history, with Arabic and English as equals.',
+    points: [
+      'Home with a location header and vehicle gating, so a booking can’t start without a car and a pickup point.',
+      'Phone sign-in with the code filled in automatically, paste support and resend, and the edge cases in auth state handled.',
+      'The same headers, cards and spacing across the vehicle, service, booking and history screens.',
+      'Full right-to-left: the layout mirrors when the language changes, with IBM Plex Sans Arabic and Montserrat Alternates.',
+    ],
+    shots: [{ src: img('features/otp'), alt: 'Entering the sign-in code' }, { src: img('after/home'), alt: 'The redesigned home' }],
+  },
+  {
+    title: 'Saved places and pickup on a map',
+    summary: 'Customers pick where the car should be collected on a map, save the places they use, and every booking keeps its own copy of the location.',
+    points: [
+      'Saved locations with labels, stored on the server and managed from a bottom sheet.',
+      'The pickup location is stored on the booking, so editing an address later never rewrites history.',
+      'The admin sees each booking’s location and can open it in Google Maps.',
+    ],
+    shots: [{ src: img('features/location'), alt: 'Picking the pickup point with saved places' }],
+  },
+  {
+    title: 'Payments: Tap, Apple Pay, invoices and promo codes',
+    summary: 'I built the money end to end: the booking fee at checkout, and the final invoice once the garage is done.',
+    points: [
+      'A checkout with a choice of payment method and promo codes, going through Tap in a web view with the return handled in the app.',
+      'A booking is created only after the payment succeeds, so a failed or abandoned payment leaves nothing behind.',
+      'Apple Pay is native, and the build fails loudly if the merchant entitlement is missing.',
+      'When the garage finishes, the customer is asked to pay the final invoice before doing anything else in the app.',
+      'Promo codes can cover the booking fee, the service, or both, and only for chosen payment methods.',
+    ],
+    shots: [{ src: img('features/payment'), alt: 'Checkout with a promo code and payment methods' }, { src: img('features/invoice'), alt: 'Asking to pay the final invoice' }],
+  },
+  {
+    title: 'A plate that looks like the plate',
+    summary: 'Plates were free text. Now you type into a field laid out like a real Saudi plate: numbers on the left, letters on the right, each shown in Arabic and English.',
+    points: [
+      'Two fields with direction-correct display, and Arabic digits converted on their own.',
+      'Fixed an iOS quirk that reversed Arabic letters as you typed them.',
+      'The same plate can be on two accounts, but not twice on one.',
+      'A colour picker in a bottom sheet, and year checks when adding a car.',
+    ],
+    shots: [{ src: img('features/add-vehicle'), alt: 'Adding a car with the Saudi plate input' }],
+  },
+  {
+    title: 'Keeping customers in the loop',
+    summary: 'Notifications, promotions and prompts that bring people back at the right moment, most of them run from the admin panel.',
+    points: [
+      'Push notifications with an in-app centre and opt-outs per category.',
+      'A promotions carousel on home that operations manage from the admin panel.',
+      'A rating prompt after a finished service, and a link to rate the app.',
+      'An update screen the team can force by raising the minimum version in remote config.',
+    ],
+    shots: [{ src: img('features/notifications'), alt: 'Notification centre' }, { src: img('features/update'), alt: 'Forced update screen' }],
+  },
+];
+
+const stages = [
+  {
+    name: 'Validate',
+    trigger: 'Every merge request',
+    jobs: [
+      { name: 'lint', detail: 'Biome across the monorepo' },
+      { name: 'check-types', detail: 'tsc per app, cached by Turbo' },
+      { name: 'test:server', detail: 'Unit tests on Bun' },
+      { name: 'test:web', detail: 'Vitest: utils, translations in both languages, components' },
+      { name: 'test:native', detail: 'Jest (jest-expo)' },
+    ],
+  },
+  {
+    name: 'Deploy',
+    trigger: 'Merge to main',
+    jobs: [
+      { name: 'migrate:db', detail: 'Drizzle migrations applied to production' },
+    ],
+  },
+  {
+    name: 'Release',
+    trigger: 'A v* tag',
+    jobs: [
+      { name: 'release:ios', detail: 'EAS build, then TestFlight' },
+      { name: 'release:android', detail: 'EAS build, then the Play internal track' },
+    ],
+  },
+];
+---
+
+<Case
+  project={project}
+  lede="A car-service app for Saudi Arabia: book a repair, paint or accident job on your phone, a driver collects the car, and it comes back fixed. I redesigned it, built its payments, then set up how it ships."
+  facts={[
+    { label: 'Role', value: 'Full-stack, then DevOps (part-time, remote)' },
+    { label: 'Team', value: 'One of six engineers' },
+    { label: 'Runs on', value: 'iOS, Android and a web admin' },
+    { label: 'When', value: '2026' },
+  ]}
+>
+  <Numbers
+    stats={[
+      { value: '193', label: 'commits' },
+      { value: '3', label: 'apps: mobile, admin and API' },
+      { value: '5', label: 'checks on every merge request' },
+      { value: '10', label: 'store releases shipped from a tag' },
+    ]}
+    stack={['React Native (Expo)', 'Expo Router', 'NativeWind', 'TanStack Query', 'oRPC', 'Better Auth', 'Drizzle', 'Turso', 'TanStack Start', 'Tap Payments', 'Apple Pay', 'GitLab CI/CD', 'Expo EAS']}
+  />
+
+  <section class="part">
+    <div class="part-head">
+      <h2>Where it started</h2>
+      <div class="body">
+        <p>When I joined, the customer app covered the basics: sign in, add a car, request a service. Five tabs of default-looking screens, about ten API calls, and nothing after the request: no payment in the app, no saved addresses, no way to settle the final bill. Releases were built by hand.</p>
+        <p>I rebuilt every customer screen, then took on the flows that turn a request into a paid job: locations, Tap and Apple Pay, invoices, promo codes. On the admin side I built revenue reporting and the tools operations use every day. Later I moved into DevOps and set up the pipeline the team still ships through.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="part-head">
+      <h2>The same app, redesigned</h2>
+      <div class="body"><p>Five screens as I found them and as I left them. Drag across the phone to wipe between the two.</p></div>
+    </div>
+    <Tabs labels={screens.map((s) => s.name)} name="Screens">
+      {screens.map((s, i) => (
+        <div class="compare-pair" data-panel={i}>
+          <div class="feature-words">
+            <h3>{s.name}</h3>
+            <p>{s.note}</p>
+          </div>
+          <Compare phone before={img(s.before)} after={img(s.after)} alt={s.name} width={720} height={1564} />
+        </div>
+      ))}
+    </Tabs>
+  </section>
+
+  <section class="part">
+    <div class="part-head">
+      <h2>What I built</h2>
+      <div class="body"><p>The flows that turn a request into a paid job, and the details around them.</p></div>
+    </div>
+    <div class="features">
+      {features.map((f, i) => <Feature {...f} flip={i % 2 === 1} />)}
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="part-head">
+      <h2>The store listing</h2>
+      <div class="body"><p>I designed the App Store and Google Play screenshots in Figma too: one panorama across eight frames, Arabic first, walking through booking, cars, locations and payment.</p></div>
+    </div>
+    <Strip src={img('store/app-store-strip')} alt="App Store screenshots for Oshen" width={3322} height={900} />
+  </section>
+
+  <section class="part">
+    <div class="part-head">
+      <h2>The admin</h2>
+      <div class="body">
+        <p>The operations team runs the business from a web dashboard. I built the parts about money and access.</p>
+        <ul class="points">
+          <li>Revenue over time: an API endpoint and a chart with booking fees and invoices kept apart.</li>
+          <li>A payment breakdown per booking, sending invoices, and amounts with decimals.</li>
+          <li>Promo codes, limited by what they cover and by payment method.</li>
+          <li>Admin invites by email with code sign-in, and dark mode across the dashboard.</li>
+          <li>Blocked dates that repeat every year, for holidays.</li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <h3 class="sub">The bookings page, before and after</h3>
+      <p class="lead-in">With the team I reworked the admin’s navigation, the bookings views and the styling: search, a location column, and every status one click away. Drag across the window.</p>
+      <Compare before={img('web/bookings-before')} after={img('web/bookings-after')} alt="Pending bookings" width={1920} height={1200} title="Oshen Admin · Pending bookings" />
+    </div>
+    <div>
+      <h3 class="sub">Promo codes</h3>
+      <Browser src={img('web/promo')} alt="Promo codes with what they cover, payment methods and dates" width={1920} height={1200} title="Oshen Admin · Promo settings" />
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="part-head">
+      <h2>Then, how it ships</h2>
+      <div class="body">
+        <p>The repo had no pipeline, and every release was built by hand. I moved into DevOps and set one up in GitLab: it checks every merge request and turns a version tag into store builds on both platforms.</p>
+        <ul class="points">
+          <li>I fixed the type errors the new check surfaced first, so the gate started green.</li>
+          <li>A pre-commit hook, a contributing guide and a release runbook, so anyone on the team can cut a release.</li>
+          <li>Pipelines run only on merge requests, main and release tags, which keeps CI minutes down.</li>
+          <li>Vercel deploys the web and API; the pipeline does what Vercel can’t: migrations and the native apps.</li>
+        </ul>
+      </div>
+    </div>
+    <Pipeline stages={stages} />
+  </section>
+</Case>

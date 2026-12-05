@@ -1,0 +1,129 @@
+---
+import Case from '../../layouts/Case.astro';
+import Phone from '../../components/Phone.astro';
+import Numbers from '../../components/case/Numbers.astro';
+import Feature from '../../components/case/Feature.astro';
+import { work } from '../../data/work';
+
+const project = work.find((p) => p.slug === 'manasek')!;
+const shot = (name: string) => `/images/manasek/${name}.webp`;
+
+const flow = [
+  { src: 'service-hajj', alt: 'Choosing the pilgrimage type', title: 'Choose', note: 'Hajj or Umrah, the type (Tamattu’, Qiran or Ifrad), and whether it’s for you or on someone’s behalf.' },
+  { src: 'personalize', alt: 'Editing a Hajj path', title: 'Shape it', note: 'Reorder, add or remove rituals. Save as many paths as you need, one per trip or per person.' },
+  { src: 'active-ar', alt: 'Tawaf in progress on lap 4, in Arabic', title: 'Follow it', note: 'The app walks you through each ritual. In Tawaf and Sa’i it counts your laps on a map, with that lap’s prayer and a timer.' },
+  { src: 'report', alt: 'The report at the end', title: 'Look back', note: 'Finish and get a summary of every ritual and lap, saved to your history.' },
+];
+
+const features = [
+  {
+    title: 'A lap counter you can use while walking',
+    summary: 'Tawaf and Sa’i are seven laps each, done in a crowd, often while reciting. The active screen keeps count so you don’t have to.',
+    points: [
+      'A picture for every lap shows where you are in the circuit, with a big lap number.',
+      'Each lap has its own set of prayers, and every lap and ritual is timed.',
+      'Progress is saved when the app goes to the background, so closing it mid-Tawaf loses nothing.',
+    ],
+    shots: [{ src: shot('active-ar'), alt: 'The active Tawaf screen, lap 4 of 7' }, { src: shot('report'), alt: 'The report after finishing' }],
+  },
+  {
+    title: 'Paths you can shape and share',
+    summary: 'No two pilgrims do it the same way: different types, different groups, sometimes on behalf of a parent. So the list of rituals is data you edit, not a fixed script.',
+    points: [
+      'Drag to reorder, add your own ritual with its own picture, or remove one.',
+      'Every step can carry its own prayers, must-dos, prohibitions and guidance.',
+      'Save several paths, mark one as the default, and duplicate one to start a variation.',
+    ],
+    shots: [{ src: shot('paths-umrah'), alt: 'Saved Umrah paths' }, { src: shot('personalize'), alt: 'The path editor' }],
+  },
+  {
+    title: 'Write your own rituals',
+    summary: 'Beyond the standard rituals, you can add your own steps, and they behave exactly like the built-in ones.',
+    points: [
+      'Name it, pick a picture, and switch on lap tracking if it has laps.',
+      'Write a separate set of prayers for each lap, plus must-dos, prohibitions and guidance.',
+      'Edit any ritual the same way, the built-in ones included.',
+    ],
+    shots: [{ src: shot('add-task'), alt: 'Adding your own ritual' }, { src: shot('edit-task'), alt: 'Editing a ritual: lap tracking, must-dos and prohibitions' }],
+  },
+  {
+    title: 'Arabic first, English too',
+    summary: 'Built in Arabic, with English alongside. Switching the language mirrors the whole layout right to left.',
+    points: ['The language is chosen on first launch and can be changed later.', 'Lama Sans for Arabic and Montserrat Alternates for English.'],
+    shots: [{ src: shot('language'), alt: 'Choosing the language' }, { src: shot('ar/home'), alt: 'Home in Arabic' }],
+  },
+  {
+    title: 'Accounts and history',
+    summary: 'Sign in once, and your paths and past pilgrimages follow you to a new phone.',
+    points: ['Email sign-up and sign-in with Firebase Auth; paths and history stored per account in Firestore.', 'A history of finished pilgrimages, each with its full report.'],
+    shots: [{ src: shot('signup'), alt: 'Creating an account' }, { src: shot('history'), alt: 'Past pilgrimages' }],
+  },
+];
+
+const group = [
+  { src: 'share-code', alt: 'The share code', title: 'Share', note: 'Every path gets a six-character code to send to the group.' },
+  { src: 'redeem', alt: 'Entering a share code', title: 'Import', note: 'Members enter the code and get their own copy of the path.' },
+  { src: 'group', alt: 'Group management with import counts', title: 'See who joined', note: 'Group management lists your paths and how many people imported each one.' },
+  { src: 'group-progress-ar', alt: 'Group progress, in Arabic', title: 'Follow each pilgrim', note: 'Each member’s progress and current ritual, and who has finished.' },
+];
+---
+
+<Case
+  project={project}
+  lede="A step-by-step companion for Hajj and Umrah. Pick your pilgrimage, shape the path to your plan, and the app walks you through every ritual in order: it counts your laps, shows the right prayer at each step, saves your progress, and gives you a report at the end."
+  facts={[
+    { label: 'Role', value: 'Built it solo, then product manager' },
+    { label: 'Where', value: 'Virtual Dimension, summer training' },
+    { label: 'Runs on', value: 'iOS and Android, Arabic first' },
+    { label: 'When', value: '2025' },
+  ]}
+>
+  <Numbers
+    stats={[
+      { value: '132', label: 'commits, from the first one' },
+      { value: '15', label: 'days from version 1 to version 2' },
+      { value: '2', label: 'languages, Arabic first' },
+      { value: '2', label: 'stores: App Store and Google Play' },
+    ]}
+    stack={['Flutter', 'Dart', 'Firebase Auth', 'Cloud Firestore', 'easy_localization', 'Provider', 'Hijri calendar']}
+  />
+
+  <section class="part">
+    <div class="part-head">
+      <h2>Four steps, start to finish</h2>
+      <div class="body"><p>I built it alone, from the first commit, and shipped version 2 fifteen days after the first release.</p></div>
+    </div>
+    <div class="steps">
+      {flow.map((s) => <Phone src={shot(s.src)} alt={s.alt} caption={s.title} note={s.note} />)}
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="part-head">
+      <h2>What’s in it</h2>
+      <div class="body"><p>Made for the moment you’re actually there: walking, in a crowd, with your hands full.</p></div>
+    </div>
+    <div class="features">
+      {features.map((f, i) => <Feature {...f} flip={i % 2 === 1} />)}
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="part-head">
+      <h2>One path for the whole group</h2>
+      <div class="body"><p>Pilgrims rarely travel alone. A group leader builds one path, shares it, and can then see where everyone in the group is, without calling each of them.</p></div>
+    </div>
+    <div class="steps">
+      {group.map((s) => <Phone src={shot(s.src)} alt={s.alt} caption={s.title} note={s.note} />)}
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="part-head">
+      <h2>Then I led it</h2>
+      <div class="body">
+        <p>After version 2 shipped, I moved into the product manager role and owned the roadmap. Abdullah Almajed joined as the developer and built the next wave while I set the priorities: the group’s location on Google Maps, chat in the app, notifications, adjustable text size and signing in with a phone number.</p>
+      </div>
+    </div>
+  </section>
+</Case>

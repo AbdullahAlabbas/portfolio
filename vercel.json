@@ -1,0 +1,7 @@
+{
+  "framework": "astro",
+  "redirects": [
+    { "source": "/projects/:slug(svf|oshen|sbooq|manasek|pulse|monee|roomie)", "destination": "/work/:slug" },
+    { "source": "/projects/:slug*", "destination": "/#work" }
+  ]
+}

@@ -1,0 +1,40 @@
+---
+// A walk through a web portal: one tab per page, each in a browser window that
+// scrolls when the page is tall, with a light/dark switch where both were shot.
+type Shot = { src: string; h: number };
+type Page = { label: string; title: string; caption: string; light: Shot; dark?: Shot };
+interface Props {
+  pages: readonly Page[];
+  name: string;
+  width?: number;
+}
+const { pages, name, width = 1600 } = Astro.props;
+---
+
+<div class="tabbed tour" data-tabs>
+  <div class="tabs small" role="tablist" aria-label={name}>
+    {pages.map((p, i) => (
+      <button type="button" role="tab" data-tab={i} aria-selected={i === 0 ? 'true' : 'false'}>{p.label}</button>
+    ))}
+  </div>
+  {pages.map((p, i) => (
+    <div data-panel={i} data-themed="light">
+      <div class="tour-caption">
+        <p>{p.caption}</p>
+        {p.dark && (
+          <div class="switch" role="radiogroup" aria-label="Appearance" data-theme-switch>
+            <button type="button" role="radio" value="light" aria-checked="true">Light</button>
+            <button type="button" role="radio" value="dark" aria-checked="false">Dark</button>
+          </div>
+        )}
+      </div>
+      <figure class="browser">
+        <div class="browser-bar">{p.title}</div>
+        <div class:list={['browser-view', { tall: p.light.h > width * 0.75 }]}>
+          <img class={p.dark ? 'light-only' : undefined} src={p.light.src} alt={`${p.label}, ${p.caption}`} width={width} height={p.light.h} loading="lazy" />
+          {p.dark && <img class="dark-only" src={p.dark.src} alt={`${p.label} in dark mode`} width={width} height={p.dark.h} loading="lazy" />}
+        </div>
+      </figure>
+    </div>
+  ))}
+</div>

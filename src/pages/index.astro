@@ -1,0 +1,177 @@
+---
+import '../styles/global.css';
+import { alsoBuilt, stints, work } from '../data/work';
+
+// one dot per month, from the first stint to this month
+const now = new Date();
+const key = ([y, m]: [number, number]) => y * 12 + m;
+const first = key(stints[0].from);
+const last = key([now.getFullYear(), now.getMonth() + 1]);
+const months = Array.from({ length: last - first + 1 }, (_, i) => first + i);
+const years = months.flatMap((k, i) => ((k - 1) % 12 === 0 ? [{ y: Math.floor((k - 1) / 12), col: i + 1 }] : []));
+const month = ([y, m]: [number, number]) =>
+  new Date(y, m - 1).toLocaleString('en', { month: 'short', year: 'numeric' });
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Abdullah Al Abbas</title>
+    <meta name="description" content="Software engineer in Saudi Arabia. I build apps people use, from the first conversation to the store." />
+    <link rel="icon" href="/favicon.ico" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={Astro.site} />
+    <meta property="og:title" content="Abdullah Al Abbas" />
+    <meta property="og:description" content="Software engineer in Saudi Arabia. I build apps people use, from the first conversation to the store." />
+    <meta property="og:image" content={new URL('/og.png', Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body class="home">
+    <div class="intro" id="intro" aria-hidden="true">
+      <p>Abdullah Al Abbas</p>
+      <span class="intro-bar"><i></i></span>
+    </div>
+    <script is:inline>
+      // the curtain is for opening (or reloading) the site, not for coming back to it from a
+      // case study or with the back button, and not for anyone who'd rather skip motion
+      (() => {
+        const intro = document.getElementById('intro');
+        try {
+          const how = performance.getEntriesByType('navigation')[0]?.type;
+          const fromHere = how === 'navigate' && document.referrer && new URL(document.referrer).origin === location.origin;
+          if (how === 'back_forward' || fromHere || matchMedia('(prefers-reduced-motion: reduce)').matches) return intro.remove();
+          document.documentElement.classList.add('is-intro');
+        } catch {
+          intro.remove();
+        }
+      })();
+    </script>
+    <header class="ch hero">
+      <h1 class="title" aria-label="Abdullah Al Abbas, software engineer">
+        <span aria-hidden="true">Software</span>
+        <span aria-hidden="true">Engineer</span>
+      </h1>
+      <canvas id="badge" aria-hidden="true"></canvas>
+      <p class="corner tl"><strong>Abdullah Al Abbas</strong><br />Saudi Arabia</p>
+      <p class="corner tr" lang="ar" dir="rtl"><strong>عبدالله ال عباس</strong><br />السعودية</p>
+      <p class="corner bl">Looking for my first full-time, in-person job. <a href="mailto:SEabdullahT@gmail.com">Let’s talk</a></p>
+      <nav class="corner br">
+        <a href="https://github.com/AbdullahAlabbas">GitHub</a>
+        <a href="https://www.linkedin.com/in/abdullah-al-abbas-77b374312/">LinkedIn</a>
+        <a href="mailto:SEabdullahT@gmail.com">Email</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="ch shelf" id="work" aria-labelledby="work-title">
+        <ul class="names" aria-hidden="true">
+          {work.map((p) => <li>{p.title}</li>)}
+        </ul>
+        <canvas class="cloth" aria-hidden="true"></canvas>
+        <h2 id="work-title" class="shelf-label">Things I’ve shipped <span aria-hidden="true">Scroll, drag, click</span></h2>
+        <div class="caption">
+          <h3>{work[0].title}</h3>
+          <p>{work[0].hook}</p>
+          <a href={`/work/${work[0].slug}`}>How I built it <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="overview">
+          <button type="button" class="ov-close" aria-label="Put it back">×</button>
+          {work.map((p) => (
+            <article class="ov" hidden aria-labelledby={`ov-${p.slug}`}>
+              <p class="ov-meta">{[p.kind, p.years, p.platforms].filter(Boolean).join(' · ')}</p>
+              <h3 id={`ov-${p.slug}`}>{p.title}</h3>
+              <p class="ov-role">{p.role}</p>
+              <p class="ov-hook">{p.hook}</p>
+              {/* phone apps' screens sit in a phone; Pulse's are Mac panels, shown as they are */}
+              <div class:list={['ov-shots', { phones: p.platforms !== 'macOS' }]}>
+                {p.shots.map((src) => (
+                  <div class="ov-shot"><img src={src} alt="" loading="lazy" decoding="async" /></div>
+                ))}
+              </div>
+              <div class="ov-links">
+                <a class="ov-read" href={`/work/${p.slug}`}>Read the case study <span aria-hidden="true">→</span></a>
+                <a href={`https://${p.url}`}>{p.url.startsWith('github') ? 'Source on GitHub' : 'App Store'} <span aria-hidden="true">↗</span></a>
+                {p.play && <a href={`https://${p.play}`}>Google Play <span aria-hidden="true">↗</span></a>}
+              </div>
+            </article>
+          ))}
+        </div>
+        <ul class="shelf-list">
+          {work.map((p) => (
+            <li><a href={`/work/${p.slug}`}><strong>{p.title}</strong> {p.hook}</a></li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="ch jobs" aria-labelledby="jobs-title">
+        <h2 id="jobs-title">Where I’ve worked and studied</h2>
+        <p class="jobs-sub">One dot for every month I was there.</p>
+        <div class="months" style={`--cols: ${months.length}`}>
+          <div class="m-row m-years" aria-hidden="true">
+            <span></span>
+            <div class="m-dots">{years.map(({ y, col }) => <span style={`grid-column: ${col} / span 12`}>{y}</span>)}</div>
+          </div>
+          {stints.map((s) => {
+            const a = key(s.from);
+            const b = s.to ? key(s.to) : last;
+            return (
+              <div class="m-row" style={`--dot: ${s.dot}`}>
+                <div class="m-name">
+                  {s.colors ? <img src={s.logo} alt="" /> : <span class="m-logo" style={`--logo: url(${s.logo})`} />}
+                  <span>
+                    <strong>{s.org}</strong>
+                    <small>{s.role} · {month(s.from)} – {s.to ? month(s.to) : 'now'}</small>
+                  </span>
+                </div>
+                <div class="m-dots" aria-hidden="true">
+                  {months.map((k) => {
+                    const on = k >= a && k <= b;
+                    const color = on && s.colors ? s.colors[(k - a) % s.colors.length] : undefined;
+                    return <i class:list={{ on }} style={color && `background: ${color}`} />;
+                  })}
+                </div>
+                <p class="m-count">{b - a + 1}<small>{s.to ? 'months' : 'so far'}</small></p>
+              </div>
+            );
+          })}
+        </div>
+        <div class="also">
+          <h3>Also built</h3>
+          <ul>
+            {alsoBuilt.map((a) => (
+              <li><strong>{a.title}</strong>, {a.note}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <footer class="found">
+        <div class="found-top">
+          <p class="small">Found my badge? Return it to</p>
+          <a class="return" href="mailto:SEabdullahT@gmail.com">SEabdullahT@gmail.com</a>
+        </div>
+        <div class="foot">
+          <span>Abdullah Al Abbas · Saudi Arabia</span>
+          <nav>
+            <a href="https://github.com/AbdullahAlabbas">GitHub</a>
+            <a href="https://www.linkedin.com/in/abdullah-al-abbas-77b374312/">LinkedIn</a>
+            <a href="https://github.com/AbdullahAlabbas/portfolio">This site is open source</a>
+          </nav>
+        </div>
+      </footer>
+    </main>
+
+    <script>
+      import { mountBadge } from '../scripts/badge';
+      import { liftIntro } from '../scripts/intro';
+      import { mountChapters } from '../scripts/chapters';
+      import { mountCloth } from '../scripts/cloth';
+      import { work } from '../data/work';
+      mountChapters();
+      mountCloth(document.querySelector('.shelf') as HTMLElement, work);
+      mountBadge(document.getElementById('badge') as HTMLCanvasElement, document.querySelector('.title') as HTMLElement);
+      liftIntro();
+    </script>
+  </body>
+</html>

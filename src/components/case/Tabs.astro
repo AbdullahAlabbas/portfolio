@@ -1,0 +1,18 @@
+---
+// A row of tabs; the panels are this component's children, each marked data-panel="0", "1", …
+interface Props {
+  labels: readonly string[];
+  name: string;
+  small?: boolean;
+}
+const { labels, name, small = false } = Astro.props;
+---
+
+<div class="tabbed" data-tabs>
+  <div class:list={['tabs', { small }]} role="tablist" aria-label={name}>
+    {labels.map((l, i) => (
+      <button type="button" role="tab" data-tab={i} aria-selected={i === 0 ? 'true' : 'false'}>{l}</button>
+    ))}
+  </div>
+  <slot />
+</div>

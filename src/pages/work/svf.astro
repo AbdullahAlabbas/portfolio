@@ -1,0 +1,430 @@
+---
+import Case from '../../layouts/Case.astro';
+import Numbers from '../../components/case/Numbers.astro';
+import Feature from '../../components/case/Feature.astro';
+import Compare from '../../components/case/Compare.astro';
+import Tabs from '../../components/case/Tabs.astro';
+import Tour from '../../components/case/Tour.astro';
+import Pipeline from '../../components/case/Pipeline.astro';
+import { work } from '../../data/work';
+import { schemaTables } from '../../data/svf-schema';
+import {
+  svfEras,
+  svfDash,
+  svfTimeSavings,
+  gcpArchitecture,
+  svfApi,
+  svfPipeline,
+  refereeAppFeatures,
+  refereeAppModes,
+  fanAppFeatures,
+  fanAppModes,
+  refereeWeb,
+  roleMatrix,
+  svfSecurity,
+  tournamentWeb,
+} from '../../data/svf';
+
+const project = work.find((p) => p.slug === 'svf')!;
+const img = (path: string) => `/images/svf/${path}.webp`;
+
+const first = svfEras[0];
+const latest = svfEras[svfEras.length - 1];
+
+// the pipeline's triggers, drawn like any other pipeline
+const lanes = svfPipeline.lanes.map((l) => ({ name: l.trigger, trigger: '', jobs: l.steps }));
+
+const cell = { full: 'Can do it', region: 'In its own region', view: 'Sees it, can’t act' } as const;
+const mark = { full: '●', region: '◐', view: '○' } as const;
+
+type Shot = { src: string; alt: string };
+const modes = (m: { dark: readonly Shot[]; english: readonly Shot[] }) => [
+  ['Dark mode', m.dark],
+  ['English', m.english],
+] as const;
+---
+
+<Case
+  project={project}
+  lede="It started as a Flutter app I built alone in 2023. The federation adopted it, and it grew into the platform the season runs on: referees, appointments, tournaments and the fan app, on one backend."
+  facts={[
+    { label: 'Role', value: 'Built the app alone, now Product Engineer (part-time)' },
+    { label: 'When', value: '2023 – now' },
+    { label: 'Runs on', value: 'iOS, Android and the web' },
+    { label: 'Users', value: 'Over 40,000 on the fan app' },
+  ]}
+>
+  <Numbers
+    stats={[
+      { value: '40,000+', label: 'users on the fan app' },
+      { value: '5', label: 'apps on one backend' },
+      { value: String(schemaTables.length), label: 'tables, one database' },
+      { value: '2023', label: 'first version, built alone' },
+    ]}
+    stack={['Flutter', 'Firebase', 'NestJS', 'PostgreSQL', 'Prisma', 'React', 'Expo', 'Google Cloud', 'Terraform', 'GitLab CI/CD']}
+  />
+
+  <!-- ---------- origin ---------- -->
+  <section class="part">
+    <div class="part-head">
+      <h2>One app, ten versions</h2>
+      <div class="body">
+        <p>Fixtures, results, standings and news for every Saudi volleyball league, Arabic first. I rebuilt the interface each time I learned something, from a hard-coded sketch to a themed, bilingual app with push notifications per team. Last, I moved it off Firebase onto the platform.</p>
+      </div>
+    </div>
+    <div class="pair wide">
+      {[first, latest].map((v) => (
+        <figure>
+          <div class="device"><img src={v.shots[0].src} alt={v.shots[0].alt} width="660" height="1434" /></div>
+          <figcaption><strong>{v.date} · {v.title}</strong>{v.notes.join('. ')}.</figcaption>
+        </figure>
+      ))}
+    </div>
+    <div>
+      <h3 class="sub">All ten, in order</h3>
+      <ol class="eras">
+        {svfEras.map((e, i) => (
+          <li>
+            <p class="era-date">{e.date} <span>{i + 1} of {svfEras.length}</span></p>
+            <h4>{e.title}</h4>
+            <ul>{e.notes.map((n) => <li>{n}</li>)}</ul>
+            <div class="era-phones">
+              {e.shots.map((s) => (
+                <div class="device"><img src={s.src} alt={s.alt} width="660" height="1434" loading="lazy" /></div>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="hint">Scroll sideways through the versions.</p>
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="part-head">
+      <h2>Dash, the app behind the app</h2>
+      <div class="body">
+        <p>In the first versions I entered every match myself, straight into the database. One league’s fixtures took three to five days, and each result meant typing the match again into a second collection before its score. So I built Dash for the federation’s staff: fixtures round by round, results in a few taps, standings recalculated, news in Arabic and English, and push notifications to a league or a team’s followers. Later the tournament portal replaced it.</p>
+      </div>
+    </div>
+    <div class="looks five">
+      {svfDash.map((s) => (
+        <div class="device"><img src={s.src} alt={s.alt} width="660" height="1434" loading="lazy" /></div>
+      ))}
+    </div>
+    <div class="saved">
+      {svfTimeSavings.map((r) => (
+        <div>
+          <h3>{r.task}</h3>
+          <ol>
+            {r.steps.map((s) => (
+              <li>
+                <strong>{s.value}</strong>
+                <span>{s.when}{'note' in s && s.note ? `: ${s.note}` : ''}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- ---------- platform ---------- -->
+  <section class="part">
+    <div class="part-head">
+      <h2>From an app to a platform</h2>
+      <div class="body">
+        <p>The fan app only showed what someone typed in. The federation’s real work, appointing referees, running tournaments and paying travel, still happened in Excel sheets, WhatsApp groups and email.</p>
+        <p>So I built svf-fms: one platform where every app reads and writes the same data. Two mobile apps for the people who live the season, and two web portals for the people who run it.</p>
+      </div>
+    </div>
+    <div class="arch-pair">
+      <figure class="arch">
+        <p class="arch-label">2023 – 2026 · one app, one admin</p>
+        <div class="boxes two">
+          <div><strong>Fan app</strong><span>Flutter · iOS and Android</span></div>
+          <div><strong>Dash</strong><span>Flutter admin app</span></div>
+        </div>
+        <i class="down" aria-hidden="true">↓</i>
+        <div class="arch-group">
+          <p class="arch-label">Firebase</p>
+          <div class="boxes two">
+            <div><strong>Firestore</strong><span>a collection per league</span></div>
+            <div><strong>Storage</strong><span>news photos, logos</span></div>
+            <div><strong>Messaging</strong><span>topics per team</span></div>
+            <div><strong>Auth</strong><span>admin sign-in</span></div>
+            <div class="span"><strong>Dynamic Links</strong><span>shareable links that open a news article in the app, until Google shut the service down</span></div>
+          </div>
+        </div>
+        <figcaption>Results were typed into Dash by hand and standings recalculated from them. Good for fans; nothing for the people running the matches.</figcaption>
+      </figure>
+      <figure class="arch">
+        <p class="arch-label">2026 · svf-fms, one pnpm monorepo</p>
+        <div class="boxes four">
+          <div><strong>Referee app</strong><span>Expo</span></div>
+          <div><strong>Fan app</strong><span>Expo</span></div>
+          <div><strong>Referee portal</strong><span>React + Vite</span></div>
+          <div><strong>Tournament portal</strong><span>React + Vite</span></div>
+        </div>
+        <i class="down" aria-hidden="true">↓</i>
+        <div class="boxes"><div class="strong"><strong>api · NestJS modular monolith</strong><span>auth, clubs, teams, players, competitions, matches, standings, referees, appointments, travel, news, notifications</span></div></div>
+        <i class="down" aria-hidden="true">↓</i>
+        <div class="boxes two">
+          <div><strong>PostgreSQL</strong><span>Prisma, {schemaTables.length} models</span></div>
+          <div><strong>Object storage</strong><span>documents, badges, news images</span></div>
+        </div>
+        <p class="pkgs"><code>packages/types</code><code>packages/utils</code><code>packages/config</code></p>
+        <figcaption>The original Flutter app moved off Firebase too, and now reads the platform’s public, read-only API.</figcaption>
+      </figure>
+    </div>
+    <div class="part-head">
+      <h3>Why one monolith in one repo</h3>
+      <ul class="points">
+        <li>Every app works on the same data. A score entered in the tournament portal is the result fans see and the match a referee was appointed to, so splitting the backend would only add network hops between them.</li>
+        <li>The team is me. If I leave, the federation plans to hire at most two people, and they should be able to run everything from one repo, one README and one pipeline.</li>
+        <li>A change lands everywhere at once: a new field goes into the schema, the API and every app in a single commit, checked by the same types.</li>
+        <li>One pipeline tests, builds and deploys it all, and only moves the apps a commit actually touched.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ---------- the apps ---------- -->
+  <section class="part">
+    <div class="part-head">
+      <h2>Four apps, one season</h2>
+      <div class="body"><p>Two web portals for the people who run the season, two mobile apps for the people who live it. Pick one.</p></div>
+    </div>
+    <Tabs labels={['Fan app', 'Referee app', 'Referee portal', 'Tournament portal']} name="Apps">
+      <div data-panel="0" class="app-panel">
+        <p class="lead-in"><strong>Expo · the original, rebuilt.</strong> The app that started all of this, rebuilt in React Native and moved off Firebase. It now reads the same database the referees and the tournament office write to, so nobody types a result in twice.</p>
+        <div class="features">
+          {fanAppFeatures.map((f, i) => <Feature {...f} flip={i % 2 === 1} />)}
+        </div>
+        <div class="modes">
+          {modes(fanAppModes).map(([label, shots]) => (
+            <figure>
+              <figcaption>{label}</figcaption>
+              <div>{shots.map((s) => <div class="device"><img src={s.src} alt={s.alt} width="660" height="1434" loading="lazy" /></div>)}</div>
+            </figure>
+          ))}
+        </div>
+      </div>
+
+      <div data-panel="1" class="app-panel">
+        <p class="lead-in"><strong>Expo · iOS and Android.</strong> Appointments, results, travel and pay used to move through Excel sheets, WhatsApp groups and email. Now every referee has it on their phone, in Arabic or English, and every tap lands in the same database the committee works from.</p>
+        <div class="features">
+          {refereeAppFeatures.map((f, i) => <Feature {...f} flip={i % 2 === 1} />)}
+        </div>
+        <div class="modes">
+          {modes(refereeAppModes).map(([label, shots]) => (
+            <figure>
+              <figcaption>{label}</figcaption>
+              <div>{shots.map((s) => <div class="device"><img src={s.src} alt={s.alt} width="660" height="1434" loading="lazy" /></div>)}</div>
+            </figure>
+          ))}
+        </div>
+      </div>
+
+      <div data-panel="2" class="app-panel">
+        <p class="lead-in"><strong>React · the committee’s desk.</strong> Where the referees committee appoints crews, approves them, reviews results, answers travel and absence requests, and pays referees.</p>
+        <Tour pages={refereeWeb.tour} name="Referee portal pages" />
+        <div>
+          <h3 class="sub">The MVP, then today</h3>
+          <p class="lead-in">It started as an MVP to prove the workflow, then got the federation’s visual identity and the polish the MVP skipped. Drag across the window to compare.</p>
+          <div class="tabbed" data-tabs>
+            <div class="tabs small" role="tablist" aria-label="Compare pages">
+              {refereeWeb.compare.map((c, i) => <button type="button" role="tab" data-tab={i} aria-selected={i === 0 ? 'true' : 'false'}>{c.label}</button>)}
+            </div>
+            {refereeWeb.compare.map((c, i) => (
+              <div data-panel={i} class="compare-tall">
+                <Compare before={c.before} after={c.after} alt={c.label} width={refereeWeb.shot.width} height={c.h} title={`بوابة تعيين الحكام · ${c.label}`} />
+              </div>
+            ))}
+          </div>
+        </div>
+        <div>
+          <h3 class="sub">Who can do what</h3>
+          <p class="lead-in">Roles follow the federation’s own division of the work: the rapporteur staffs main crews, the regional committees staff the lines in their own region, the head approves, and finance only settles payments.</p>
+          <div class="matrix-wrap">
+            <table class="matrix">
+              <thead>
+                <tr>
+                  <th scope="col">Role</th>
+                  {roleMatrix.columns.map((c) => <th scope="col">{c.label}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {roleMatrix.rows.map((r) => (
+                  <tr>
+                    <th scope="row">{r.role}<span lang="ar">{r.ar}</span></th>
+                    {roleMatrix.columns.map((c) => {
+                      const v = (r.cells as Record<string, keyof typeof mark | undefined>)[c.key];
+                      return <td class={v}>{v ? <span title={cell[v]} aria-label={cell[v]}>{mark[v]}</span> : ''}</td>;
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="hint">● can do it · ◐ only in its own region · ○ sees it but can’t act</p>
+        </div>
+      </div>
+
+      <div data-panel="3" class="app-panel">
+        <div class="lead-in">
+          <p><strong>React · where the platform started.</strong> After the meetings with the hosting companies, the federation asked for something smaller and more urgent: a quick system for the upcoming Juniors league, a tournament played in a single week. I built it in time for them to enter scores as matches ended, watch the standings update, and see who made it into the next stage.</p>
+          <p>That quick system became the tournament portal: every competition the federation runs, fixtures by round, group tables, knockout brackets that fill themselves in, and match scoring down to the point.</p>
+        </div>
+        <Tour pages={tournamentWeb} name="Tournament portal pages" />
+      </div>
+    </Tabs>
+  </section>
+
+  <!-- ---------- engineering ---------- -->
+  <section class="part schema">
+    <div class="part-head">
+      <h2>{schemaTables.length} tables, one database</h2>
+      <div class="body"><p>Every app reads and writes the same PostgreSQL rows, managed with Prisma, so a score entered in the tournament portal is the result fans see and the match a referee was appointed to. Click a table to follow its relations.</p></div>
+    </div>
+    <div class="erd" id="schema-map"></div>
+  </section>
+
+  <section class="part">
+    <div class="part-head">
+      <h2>Every rule lives on the server</h2>
+      <div class="body">
+        <p>One NestJS API that every app calls, split into modules that follow the schema’s domains. Who may do what, what a referee is paid, when a score becomes official: all of it is decided here, so the apps only show the answer. The fan app gets its own read-only routes with their own response shapes, so no internal field ever reaches the public.</p>
+        <p>259 routes don’t fit on a page, so here is one piece of data followed through them: a match result. It’s the one thing every app touches, and where getting it wrong costs the most: a published score that changes, a team in the wrong round, a referee paid the wrong amount. Step through it.</p>
+      </div>
+    </div>
+    <dl class="mini-stats">
+      {svfApi.stats.map((s) => <div><dt>{s.value}</dt><dd>{s.label}</dd></div>)}
+    </dl>
+    <div class="tabbed flowsteps" data-tabs>
+      <ol class="tabs" role="tablist" aria-label="A match result, step by step">
+        {svfApi.steps.map((s, i) => (
+          <li><button type="button" role="tab" data-tab={i} aria-selected={i === 0 ? 'true' : 'false'}><b>{i + 1}</b> {s.who}</button></li>
+        ))}
+      </ol>
+      {svfApi.steps.map((s, i) => (
+        <div data-panel={i} class="step">
+          <div class="step-head">
+            <h3>{s.title}</h3>
+            <p class="where">{s.who} · {s.app}</p>
+            <ol class="states">
+              {svfApi.states.map((st, j) => <li class:list={{ on: j <= s.state, now: j === s.state }}><code>{st}</code></li>)}
+            </ol>
+            <p class="score">
+              <span class:list={{ on: s.score.working }}>Working score</span>
+              <span class:list={{ on: s.score.published }}>Published</span>
+              <span class:list={{ on: s.score.locked }}>Locked</span>
+            </p>
+          </div>
+          {s.checks.length > 0 ? (
+            <div class="step-lists">
+              <div><h4>Checks first</h4><ul>{s.checks.map((c) => <li>{c}</li>)}</ul></div>
+              <div><h4>Then writes</h4><ul>{s.writes.map((c) => <li>{c}</li>)}</ul></div>
+              <div><h4>Tells</h4><ul>{s.tells.map((c) => <li>{c}</li>)}</ul></div>
+              <div><h4>Refuses with</h4><p class="codes">{s.refuses.map((c) => <code>{c}</code>)}</p></div>
+            </div>
+          ) : (
+            <div class="step-lists">
+              {svfApi.effects.map((e) => <div><h4>{e.name}</h4><p>{e.detail}</p></div>)}
+            </div>
+          )}
+          <p class="step-note">{s.note}</p>
+        </div>
+      ))}
+    </div>
+    <div class="two-lists">
+      {svfApi.rejections.map((r) => <div><h3>{r.by}</h3><p class="lead-in">{r.result}</p></div>)}
+    </div>
+    <div class="part-head">
+      <h3>Decisions behind it</h3>
+      <ul class="points">{svfApi.decisions.map((d) => <li>{d}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="part-head">
+      <h2>One pipeline, five apps</h2>
+      <div class="body"><p>With one person shipping five apps, the pipeline is the rest of the team. Every merge request has to pass the gates for the apps it touches; merging to main builds, migrates and deploys; a tag ships a mobile app to the stores.</p></div>
+    </div>
+    <dl class="mini-stats">
+      {svfPipeline.stats.map((s) => <div><dt>{s.value}</dt><dd>{s.label}</dd></div>)}
+    </dl>
+    <div class="matrix-wrap">
+      <table class="matrix gates">
+        <thead>
+          <tr><th scope="col">App</th>{svfPipeline.gates.map((g) => <th scope="col">{g}</th>)}</tr>
+        </thead>
+        <tbody>
+          {svfPipeline.apps.map((a) => (
+            <tr>
+              <th scope="row"><code>{a.name}</code></th>
+              {svfPipeline.gates.map((g) => <td class={(a.gates as readonly string[]).includes(g) ? 'full' : ''}>{(a.gates as readonly string[]).includes(g) ? '●' : ''}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <Pipeline stages={lanes} plain />
+    <div class="part-head">
+      <h3>Decisions behind it</h3>
+      <ul class="points">{svfPipeline.decisions.map((d) => <li>{d}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="part-head">
+      <h2>An audit, then the fixes</h2>
+      <div class="body"><p>The platform holds referees’ national IDs, bank details and medical checks. So I audited it against OWASP’s ASVS for the API and web portals and MASVS for the mobile app, logged every finding with a severity, and fixed them phase by phase, checking each fix against the running API.</p></div>
+    </div>
+    <dl class="mini-stats">
+      {svfSecurity.stats.map((s) => <div><dt>{s.value}</dt><dd>{s.label}</dd></div>)}
+    </dl>
+    <div class="layers">
+      {svfSecurity.layers.map((l) => <div><h3>{l.title}</h3><p>{l.body}</p></div>)}
+    </div>
+  </section>
+
+  <!-- ---------- hosting ---------- -->
+  <section class="part">
+    <div class="part-head">
+      <h2>Serverless on purpose</h2>
+      <div class="body">
+        <p>Volleyball has an off-season of three to four months. I wanted infrastructure that costs nothing when nobody is using it, so I built it serverless on Google Cloud: containers on Cloud Run that scale to zero, all of it written in Terraform so it could be rebuilt in the federation’s own project by changing variables.</p>
+        <p>It ran the referee sessions for two months on Google’s free credits. Staying on it was another matter: Google Cloud is paid by credit card, and the federation doesn’t have one of its own to buy it with.</p>
+      </div>
+    </div>
+    <div class="cloud">
+      {[
+        ['Clients', gcpArchitecture.clients],
+        ['Cloud Run', gcpArchitecture.run],
+        ['Data', gcpArchitecture.data],
+        ['Outside services', gcpArchitecture.external],
+      ].map(([label, items]) => (
+        <div class="arch">
+          <p class="arch-label">{label as string}</p>
+          <div class="boxes">
+            {(items as readonly { name: string; detail: string }[]).map((b) => <div><strong>{b.name}</strong><span>{b.detail}</span></div>)}
+          </div>
+        </div>
+      ))}
+    </div>
+    <div class="part-head">
+      <h3>How the hosting got paid for</h3>
+      <div class="body">
+        <p>Without a card to pay Google directly, the federation needed a hosting company it could contract with. The offers that came back were for servers running all year, off-season included.</p>
+        <p>So I took it to Visionech, a friend’s startup, and gave them the whole picture: the platform, the off-season, and why it should scale to zero. The result was a sponsorship: Visionech sponsors the federation and hosts the platform.</p>
+        <p>It took several rounds of meetings between the federation and Visionech, but they agreed. Visionech now runs the cloud infrastructure; the terms are under NDA.</p>
+        <img class="sponsor" src="/images/svf/visionech.svg" alt="Visionech" width="330" height="119" loading="lazy" />
+      </div>
+    </div>
+  </section>
+</Case>
+
+<script>
+  import { mountSchemaMap } from '../../scripts/schema-map';
+  mountSchemaMap(document.getElementById('schema-map')!);
+</script>

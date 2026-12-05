@@ -1,0 +1,84 @@
+---
+// A case study, printed in its app's colours from top to bottom, so opening
+// a poster from the work shelf lands on the same colour.
+import '../styles/global.css';
+import '../styles/case.css';
+import type { Project } from '../data/work';
+
+type Fact = { label: string; value: string };
+interface Props {
+  project: Project;
+  lede: string;
+  facts: Fact[];
+}
+const { project: p, lede, facts } = Astro.props;
+const store = p.url.startsWith('github') ? 'Source on GitHub' : 'App Store';
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{p.title} · Abdullah Al Abbas</title>
+    <meta name="description" content={lede} />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="theme-color" content={p.color} />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:title" content={`${p.title} · Abdullah Al Abbas`} />
+    <meta property="og:description" content={lede} />
+    <meta property="og:image" content={new URL('/og.png', Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body class="case" style={`--c: ${p.color}; --ink: ${p.ink}`}>
+    <header class="case-head">
+      <nav class="case-bar">
+        <a href="/#work" class="back">← All work</a>
+        <span class="stores">
+          <a href={`https://${p.url}`}>{store}</a>
+          {p.play && <a href={`https://${p.play}`}>Google Play</a>}
+        </span>
+      </nav>
+      <div class="case-title">
+        <img src={p.icon} alt="" width="96" height="96" />
+        <h1>{p.title}</h1>
+        <p>{lede}</p>
+      </div>
+      <dl class="case-facts">
+        {facts.map((f) => (
+          <div>
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="case-foot">
+      <a href="/#work" class="back back-big">← Back to<br />all work</a>
+      <div class="foot">
+        <span>Abdullah Al Abbas · Saudi Arabia</span>
+        <a href="mailto:SEabdullahT@gmail.com">SEabdullahT@gmail.com</a>
+      </div>
+    </footer>
+
+    <script>
+      import '../scripts/case';
+    </script>
+    <script>
+      // "All work" goes back to where you were on the shelf, when you came from it
+      for (const a of document.querySelectorAll<HTMLAnchorElement>('a.back')) {
+        a.addEventListener('click', (e) => {
+          if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) {
+            e.preventDefault();
+            history.back();
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

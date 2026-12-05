@@ -1,0 +1,50 @@
+---
+import Case from '../../layouts/Case.astro';
+import Feature from '../../components/case/Feature.astro';
+import { work } from '../../data/work';
+
+const project = work.find((p) => p.slug === 'roomie')!;
+const shot = (name: string) => `/images/roomie/${name}.webp`;
+
+const features = [
+  {
+    title: 'GPA, with a what-if',
+    summary: 'Add your terms and courses once, and Roomie keeps the cumulative GPA and credit hours up to date, per term and overall.',
+    points: [
+      'A what-if projection: pick a grade and credits for the courses coming up and see where your GPA lands.',
+      'Courses without a grade yet (–) stay out of the math until they’re graded.',
+      'A 4.0 or 5.0 scale, and a privacy switch that hides your GPA and grades.',
+    ],
+    shots: [{ src: shot('gpa'), alt: 'Cumulative GPA, the what-if projection and terms' }],
+  },
+  {
+    title: 'Your week at a glance',
+    summary: 'A week or day timetable with every class in its own colour, with the room, building and instructor.',
+    points: ['The week view fits its hours to your earliest and latest class.', 'A class that repeats on several days stays linked as one course.'],
+    shots: [{ src: shot('schedule'), alt: 'The weekly class schedule' }],
+  },
+  {
+    title: 'Countdowns to what matters',
+    summary: 'Exams, deadlines and breaks as a list of days left, soonest first.',
+    points: ['Pin the one you care about most to the top.', 'Pick an emoji and a colour for each.'],
+    shots: [{ src: shot('countdowns'), alt: 'Countdowns to exams and deadlines' }, { src: shot('settings'), alt: 'Settings: GPA scale, start page and privacy' }],
+  },
+];
+---
+
+<Case
+  project={project}
+  lede="A student planner for the three things you check every week: your GPA, your class schedule, and how many days until the next deadline. Written in SwiftUI, and everything stays on your phone."
+  facts={[
+    { label: 'Role', value: 'Solo' },
+    { label: 'Runs on', value: 'iOS' },
+    { label: 'Data', value: 'On the phone only' },
+    { label: 'Built with', value: 'Swift, SwiftUI, AppStorage, Codable' },
+  ]}
+>
+  <section class="part">
+    <div class="features">
+      {features.map((f, i) => <Feature {...f} flip={i % 2 === 1} />)}
+    </div>
+  </section>
+</Case>

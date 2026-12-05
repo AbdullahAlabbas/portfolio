@@ -1,0 +1,31 @@
+---
+// One thing I built: what it is and the details on one side, its screens on the other.
+type Shot = { src: string; alt: string };
+interface Props {
+  title: string;
+  summary: string;
+  points?: readonly string[];
+  why?: string; // why it exists, for the side projects
+  shots?: readonly Shot[];
+  flip?: boolean;
+}
+const { title, summary, points = [], why, shots = [], flip = false } = Astro.props;
+---
+
+<article class:list={['feature', { flip }]}>
+  <div class="feature-words">
+    <h3>{title}</h3>
+    {why && <p class="why">{why}</p>}
+    <p>{summary}</p>
+    {points.length > 0 && <ul class="points">{points.map((p) => <li>{p}</li>)}</ul>}
+  </div>
+  <div class:list={['feature-art', `n${shots.length}`]}>
+    {Astro.slots.has('default') ? (
+      <slot />
+    ) : (
+      shots.map((s) => (
+        <div class="device"><img src={s.src} alt={s.alt} width="660" height="1434" loading="lazy" /></div>
+      ))
+    )}
+  </div>
+</article>
